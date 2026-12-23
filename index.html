@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#092a24" />
+<title>聖誕 C 語言關鍵字挑戰</title>
+<style>
+  :root{
+    --pine:#0b3028; --pine2:#12483a; --red:#b92f3b; --red2:#e24a52;
+    --gold:#f5cf78; --cream:#fff8e9; --ice:#dff6f0; --muted:#b9d3cb;
+    --glass:rgba(8,35,29,.72); --line:rgba(255,255,255,.15);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--cream);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;
+    background:
+      radial-gradient(circle at 15% 8%,rgba(245,207,120,.16),transparent 21rem),
+      radial-gradient(circle at 88% 18%,rgba(226,74,82,.17),transparent 20rem),
+      linear-gradient(145deg,#061d1a 0%,#0b3028 47%,#123f32 100%);
+    overflow-x:hidden;
+  }
+  body:before,body:after{content:"";position:fixed;pointer-events:none;z-index:0}
+  body:before{
+    inset:0;opacity:.55;
+    background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#fff 1px,transparent 1px);
+    background-size:73px 73px,113px 113px;background-position:0 0,36px 48px;
+    animation:snow 24s linear infinite;
+  }
+  body:after{
+    width:330px;height:330px;right:-145px;bottom:-105px;border-radius:50%;
+    background:radial-gradient(circle,rgba(9,25,21,.1),rgba(2,14,12,.56));filter:blur(2px)
+  }
+  @keyframes snow{to{background-position:0 420px,36px 468px}}
+  .garland{position:absolute;top:0;left:0;right:0;height:13px;z-index:2;
+    background:repeating-linear-gradient(105deg,transparent 0 23px,rgba(36,110,73,.9) 24px 28px,transparent 29px 47px)}
+  .garland:after{content:"";position:absolute;left:0;right:0;top:8px;height:10px;
+    background:radial-gradient(circle at 8px 3px,#f5cf78 0 3px,transparent 4px) 0 0/52px 10px repeat-x,
+               radial-gradient(circle at 33px 3px,#e24a52 0 3px,transparent 4px) 0 0/52px 10px repeat-x}
+  .page{position:relative;z-index:1;width:min(1040px,calc(100% - 28px));margin:0 auto;padding:40px 0 54px}
+  .hero{text-align:center;padding:22px 12px 18px}
+  .eyebrow{color:var(--gold);font-size:.78rem;letter-spacing:.22em;font-weight:800;text-transform:uppercase}
+  h1{font-size:clamp(2rem,6vw,3.55rem);line-height:1.12;margin:11px 0 9px;letter-spacing:.025em;text-shadow:0 4px 25px rgba(0,0,0,.4)}
+  .hero p{margin:0;color:var(--muted);font-size:1rem}
+  .ornaments{font-size:1.4rem;letter-spacing:.5rem;margin:14px 0 0;filter:drop-shadow(0 4px 8px #0005)}
+  .nav{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:22px 0 20px}
+  button,select,input{font:inherit}
+  .tab,.btn{border:1px solid var(--line);border-radius:14px;padding:11px 17px;color:var(--cream);background:rgba(255,255,255,.075);cursor:pointer;transition:.18s ease}
+  .tab:hover,.btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.13)}
+  .tab.active{background:var(--gold);color:#25352b;border-color:var(--gold);font-weight:800}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .panel{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,34px);box-shadow:0 22px 70px rgba(0,0,0,.26);backdrop-filter:blur(14px)}
+  .section-title{font-size:1.35rem;margin:0 0 7px}
+  .sub{color:var(--muted);margin:0 0 23px;line-height:1.65}
+  .setup-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0 22px}
+  .stat-card{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .stat-card .big{display:block;color:var(--gold);font-size:1.8rem;font-weight:900;margin-bottom:5px}
+  .stat-card small{color:var(--muted)}
+  .control-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .field{display:flex;flex-direction:column;gap:7px;min-width:160px}
+  label{font-weight:700;font-size:.92rem}
+  select,input[type="search"],input[type="url"]{background:#fdf8ec;color:#21362e;border:1px solid #d9d3c2;border-radius:12px;padding:11px 13px;min-height:44px;outline:none;width:100%}
+  .primary{background:linear-gradient(135deg,#d7424b,#a62231);border:1px solid #ef7880;color:white;font-weight:850;padding:13px 22px;border-radius:14px;box-shadow:0 8px 20px rgba(146,25,39,.28)}
+  .gold{background:linear-gradient(135deg,#f7d98f,#e9b958);color:#2a382c;border:0;font-weight:850}
+  .note{font-size:.88rem;color:var(--muted);line-height:1.65;margin-top:17px}
+  .hidden{display:none!important}
+  .learn-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .learn-tools input{flex:1;min-width:210px}
+  .keyword-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+  .keyword{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-height:90px}
+  .keyword code{font-size:1.05rem;color:var(--gold);font-weight:850}
+  .keyword p{margin:7px 0 0;color:#d8e8e2;font-size:.91rem;line-height:1.45}
+  .tag{display:inline-block;color:#172e26;background:var(--ice);font-size:.7rem;font-weight:900;border-radius:99px;padding:3px 8px;margin-left:7px;vertical-align:2px}
+  .quiz-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:17px}
+  .pill{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:999px;padding:8px 13px;color:var(--muted);font-size:.9rem}
+  .pill strong{color:var(--cream)}
+  .progress{height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:0 0 22px}
+  .progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#e75b61);transition:width .2s linear}
+  .question-card{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.17);border-radius:20px;padding:clamp(22px,5vw,40px);text-align:center;min-height:238px;display:flex;flex-direction:column;justify-content:center}
+  .q-kicker{font-size:.8rem;color:var(--gold);letter-spacing:.15em;font-weight:850}
+  .question{font-size:clamp(1.35rem,4vw,2.05rem);line-height:1.5;margin:17px 0 24px;font-weight:850}
+  .answer-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .answer{font-size:1.15rem;font-weight:900;padding:17px;border-radius:16px;border:1px solid var(--line);cursor:pointer;color:white;background:rgba(255,255,255,.08)}
+  .answer.yes{background:linear-gradient(135deg,#237a56,#16533e);border-color:#5cae84}
+  .answer.no{background:linear-gradient(135deg,#bd4149,#852732);border-color:#e4767d}
+  .answer:not(:disabled):hover{filter:brightness(1.13);transform:translateY(-2px)}
+  .feedback{margin-top:15px;border-radius:14px;padding:13px 16px;line-height:1.6;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#e5f1ed}
+  .timer-wrap{display:flex;align-items:center;gap:10px;min-width:180px}
+  .timer-track{height:8px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden;flex:1}
+  .timer-track span{display:block;height:100%;width:100%;background:var(--gold);transition:width .1s linear}
+  .timer-number{font-weight:900;color:var(--gold);min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+  .countdown{text-align:center;padding:30px 10px 36px}
+  .countdown .number{font-size:clamp(5rem,18vw,9rem);font-weight:1000;color:var(--gold);line-height:1;text-shadow:0 8px 35px rgba(245,207,120,.2)}
+  .countdown p{color:var(--muted);font-size:1.1rem}
+  .result{text-align:center}
+  .result-score{font-size:4rem;color:var(--gold);font-weight:1000;margin:10px 0}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+  .result-grid .stat-card{padding:15px}
+  .result-grid .big{font-size:1.65rem}
+  .review-list{text-align:left;margin:22px 0;display:grid;gap:9px}
+  .review{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.055);border:1px solid var(--line);line-height:1.55}
+  .review strong{color:var(--gold)}
+  .share-box{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(210px,.75fr);gap:20px;align-items:center}
+  .qr-frame{background:#fff;border-radius:18px;padding:15px;width:min(100%,250px);margin:auto;min-height:250px;display:flex;align-items:center;justify-content:center}
+  .qr-frame img{width:100%;height:auto;display:block;image-rendering:pixelated}
+  .qr-placeholder{color:#3b4b43;text-align:center;font-size:.9rem;line-height:1.6;padding:10px}
+  .url-row{display:flex;gap:9px;align-items:center;margin-top:9px}
+  .url-row input{flex:1;min-width:0}
+  .warning{border:1px solid rgba(245,207,120,.35);background:rgba(245,207,120,.08);border-radius:14px;padding:12px 14px;color:#f8e5b6;line-height:1.6;font-size:.9rem;margin-top:16px}
+  footer{text-align:center;color:#94b8ac;font-size:.82rem;margin-top:22px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#fff8e9;color:#20352c;padding:10px 16px;border-radius:12px;font-weight:750;z-index:9;transition:.2s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:650px){.setup-grid{grid-template-columns:1fr}.share-box{grid-template-columns:1fr}.answer-row{gap:9px}.answer{padding:15px 8px}.quiz-head{align-items:flex-start}.timer-wrap{width:100%}.result-grid{gap:7px}.result-grid .stat-card{padding:10px 5px}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="garland" aria-hidden="true"></div>
+<main class="page">
+  <header class="hero">
+    <div class="eyebrow">Merry Christmas · C Language Challenge</div>
+    <h1>🎄 聖誕 C 語言挑戰 🎅</h1>
+    <p>用聖誕節的氣氛，輕鬆認識 C 語言關鍵字！</p>
+    <div class="ornaments" aria-hidden="true">🔔 ✨ 🎁 ❄️ ✨ 🔔</div>
+  </header>
+
+  <nav class="nav" aria-label="功能切換">
+    <button class="tab active" data-tab="home">🎁 開始測驗</button>
+    <button class="tab" data-tab="learn">📚 關鍵字自學</button>
+    <button class="tab" data-tab="share">📱 QR Code 加入</button>
+  </nav>
+
+  <section id="home" class="panel">
+    <h2 class="section-title">準備好接受聖誕考驗了嗎？</h2>
+    <p class="sub">從 10 道 C 語言關鍵字是非題中，選擇想挑戰的題數。每題限時 15 秒，時間到會自動進入下一題。</p>
+    <div class="setup-grid">
+      <div class="stat-card"><span class="big">3 秒</span><small>開始前倒數</small></div>
+      <div class="stat-card"><span class="big">15 秒</span><small>每題作答時間</small></div>
+      <div class="stat-card"><span class="big">−1～+10</span><small>分數最低 −1 分</small></div>
+    </div>
+    <div class="control-row">
+      <div class="field">
+        <label for="questionCount">選擇測驗題數</label>
+        <select id="questionCount">
+          <option value="1">1 題</option><option value="2">2 題</option><option value="3">3 題</option>
+          <option value="4">4 題</option><option value="5">5 題</option><option value="6">6 題</option>
+          <option value="7">7 題</option><option value="8">8 題</option><option value="9">9 題</option>
+          <option value="10" selected>10 題（全部）</option>
+        </select>
+      </div>
+      <button id="startBtn" class="btn primary">開始聖誕測驗　❄️</button>
+    </div>
+    <p class="note">計分方式：答對 +1 分；答錯 −1 分（最低 −1 分）；時間到未作答不加分也不扣分。每次測驗會從題庫隨機抽題。</p>
+  </section>
+
+  <section id="learn" class="panel hidden">
+    <h2 class="section-title">📚 C11 關鍵字自學區</h2>
+    <p class="sub">以下整理 C11 標準的 44 個關鍵字與簡要中文說明。可用搜尋框快速查找。</p>
+    <div class="learn-tools">
+      <input id="keywordSearch" type="search" placeholder="搜尋關鍵字或中文說明，例如：int、迴圈、整數…" aria-label="搜尋 C 語言關鍵字" />
+      <span class="pill" id="keywordCount">44 個關鍵字</span>
+    </div>
+    <div id="keywordGrid" class="keyword-grid"></div>
+    <p class="note">小提醒：這份清單以 C11 為範圍；較新的 C23 標準另外加入或調整了部分關鍵字。</p>
+  </section>
+
+  <section id="quiz" class="panel hidden" aria-live="polite">
+    <div id="countdownView" class="countdown">
+      <div class="q-kicker">ARE YOU READY?</div>
+      <div class="number" id="countdownNumber">3</div>
+      <p>聖誕測驗即將開始……</p>
+    </div>
+    <div id="questionView" class="hidden">
+      <div class="quiz-head">
+        <span class="pill">題目 <strong id="questionNumber">1 / 10</strong></span>
+        <span class="pill">目前分數 <strong id="score">0</strong></span>
+        <div class="timer-wrap"><span class="pill">剩餘時間</span><div class="timer-track"><span id="timerBar"></span></div><span class="timer-number" id="timerNumber">15</span></div>
+      </div>
+      <div class="progress"><span id="progressBar"></span></div>
+      <div class="question-card">
+        <div class="q-kicker" id="topicTag">C LANGUAGE · TRUE OR FALSE</div>
+        <div class="question" id="questionText"></div>
+        <div class="answer-row">
+          <button class="answer yes" id="yesBtn">✅ 是</button>
+          <button class="answer no" id="noBtn">❌ 否</button>
+        </div>
+      </div>
+      <div id="feedback" class="feedback hidden"></div>
+    </div>
+    <div id="resultView" class="result hidden">
+      <div class="ornaments">🎄 🎉 🎁</div>
+      <h2 class="section-title">測驗完成！聖誕快樂！</h2>
+      <div class="result-score" id="finalScore">0 分</div>
+      <p class="sub" id="resultMessage">你的 C 語言關鍵字挑戰結果</p>
+      <div class="result-grid">
+        <div class="stat-card"><span class="big" id="correctCount">0</span><small>答對</small></div>
+        <div class="stat-card"><span class="big" id="wrongCount">0</span><small>答錯</small></div>
+        <div class="stat-card"><span class="big" id="skipCount">0</span><small>未作答</small></div>
+      </div>
+      <div class="review-list" id="reviewList"></div>
+      <button id="againBtn" class="btn primary">再挑戰一次　🎅</button>
+    </div>
+  </section>
+
+  <section id="share" class="panel hidden">
+    <h2 class="section-title">📱 邀請朋友一起加入</h2>
+    <p class="sub">把這個測驗網頁放到公開網站後，其他人就能透過網址或 QR Code 開啟。</p>
+    <div class="share-box">
+      <div>
+        <label for="shareUrl">測驗公開網址（建議 HTTPS）</label>
+        <div class="url-row">
+          <input id="shareUrl" type="url" placeholder="https://你的公開網站網址/" />
+          <button id="makeQrBtn" class="btn gold">產生 QR</button>
+        </div>
+        <div class="url-row">
+          <button id="copyUrlBtn" class="btn">複製網址</button>
+          <a id="openQrLink" class="btn hidden" href="#">下載 QR 圖片</a>
+        </div>
+        <div class="warning" id="hostingHint">若你是直接雙擊 HTML 檔開啟，網址會是 file://，這不是其他人能連線的網址。請先把網頁上傳到公開網站，再將網址貼在上方；不確定是否已公開時，可先用手機行動網路測試該網址。</div>
+        <p class="note">掃描者會開啟相同的測驗網頁，並在自己的裝置上獨立作答。此版本不會同步所有人的作答進度，也沒有即時排行榜。</p>
+      </div>
+      <div class="qr-frame" id="qrFrame"><div class="qr-placeholder">🎄<br>公開網址設定完成後<br>QR Code 會顯示在這裡</div></div>
+    </div>
+  </section>
+
+  <footer>Made with ❄️ for a merry C programming Christmas</footer>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script>
+(() => {
+  'use strict';
+  const questions = [
+    {q:'int 是 C 語言中的關鍵字，可以用來宣告整數型態。',a:true,why:'正確！int 是 C 語言關鍵字，常用來宣告整數型態的變數。'},
+    {q:'printf 是 C 語言的關鍵字。',a:false,why:'正確答案是「否」。printf 是標準輸出函式，宣告於 stdio.h，不是 C 語言關鍵字。'},
+    {q:'return 是 C 語言的關鍵字，可以讓函式返回。',a:true,why:'正確！return 是關鍵字，可從函式返回，也能在有回傳值的函式中回傳結果。'},
+    {q:'main 是 C 語言保留的關鍵字。',a:false,why:'正確答案是「否」。main 通常是程式進入點的函式名稱，但它本身不是 C 關鍵字。'},
+    {q:'while 是 C 語言的迴圈控制關鍵字。',a:true,why:'正確！while 會在條件成立時重複執行迴圈主體。'},
+    {q:'const 是 C 語言關鍵字，可用來限定物件不能透過該識別方式修改。',a:true,why:'正確！const 是型別限定詞，用來表示透過該 const 限定的左值不可修改物件。'},
+    {q:'include 本身是 C 語言關鍵字。',a:false,why:'正確答案是「否」。#include 是前置處理器指示（directive）；include 這個字本身不是 C 關鍵字。'},
+    {q:'break 是 C 語言關鍵字，可用來跳出迴圈或 switch。',a:true,why:'正確！break 會結束最內層的迴圈或 switch 敘述。'},
+    {q:'scanf 是 C 語言關鍵字。',a:false,why:'正確答案是「否」。scanf 是標準輸入函式，宣告於 stdio.h，不是關鍵字。'},
+    {q:'sizeof 是 C 語言關鍵字，可用來取得型態或物件的大小。',a:true,why:'正確！sizeof 是 C 關鍵字，結果表示大小，單位是 byte。'}
+  ];
+  const keywords = [
+    ['auto','自動儲存期的區域變數儲存類別說明詞。'],['break','立即結束所在的最內層迴圈或 switch。'],['case','switch 敘述中的分支標籤。'],['char','字元型整數型別。'],
+    ['const','型別限定詞，限制透過該識別方式修改物件。'],['continue','略過本輪迴圈剩餘部分，進入下一輪。'],['default','switch 中沒有其他 case 符合時的預設分支。'],['do','建立 do-while 迴圈。'],
+    ['double','雙精度浮點數型別。'],['else','搭配 if，表示條件不成立時執行的分支。'],['enum','列舉型別。'],['extern','宣告具有外部連結的識別字。'],
+    ['float','單精度浮點數型別。'],['for','建立 for 迴圈。'],['goto','跳轉至同一函式中指定的標籤。'],['if','條件判斷敘述。'],
+    ['inline','內嵌函式說明詞，提供編譯器最佳化提示。'],['int','整數型別。'],['long','整數型別長度修飾詞。'],['register','建議將變數存取最佳化；不能對其取址。'],
+    ['restrict','指標型別限定詞，提供不別名存取的承諾。'],['return','從函式返回，可選擇回傳一個值。'],['short','短整數型別修飾詞。'],['signed','指定整數型別具有正負號。'],
+    ['sizeof','取得型態或物件大小，單位為 byte。'],['static','指定靜態儲存期；檔案範圍也可限制連結範圍。'],['struct','結構型別。'],['switch','依整數運算式的值選擇分支。'],
+    ['typedef','為既有型別建立別名。'],['union','聯合型別，多個成員共用儲存空間。'],['unsigned','指定整數型別為無號。'],['void','表示沒有值或不指定參數型別。'],
+    ['volatile','告知編譯器物件可能以一般程式流程外的方式改變。'],['while','條件成立時重複執行的迴圈。'],['_Bool','布林整數型別，值為 0 或 1。'],['_Complex','複數浮點型別的型別關鍵字。'],
+    ['_Imaginary','虛數浮點型別的型別關鍵字（實作可選）。'],['_Alignas','指定物件或型別的對齊需求。'],['_Alignof','查詢型別的對齊需求。'],['_Atomic','宣告原子型別或原子型別限定詞。'],
+    ['_Generic','依運算式型別進行泛型選擇。'],['_Noreturn','指出函式不會正常返回呼叫端。'],['_Static_assert','編譯時期的靜態斷言。'],['_Thread_local','指定物件具有執行緒區域儲存期。']
+  ];
+  const $ = id => document.getElementById(id);
+  let activeQuestions=[], index=0, score=0, correct=0, wrong=0, skipped=0, history=[];
+  let tickHandle=null, advanceHandle=null, countdownHandle=null, deadline=0, locked=false;
+
+  function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
+  function clearTimers(){clearInterval(tickHandle);clearTimeout(advanceHandle);clearInterval(countdownHandle);tickHandle=advanceHandle=countdownHandle=null}
+  function setTabsEnabled(enabled){document.querySelectorAll('.tab').forEach(b=>b.disabled=!enabled)}
+  function showTab(name){
+    if(name!=='quiz' && countdownHandle){clearTimers()}
+    ['home','learn','quiz','share'].forEach(id=>$(id).classList.toggle('hidden',id!==name));
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  }
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+  function renderKeywords(filter=''){
+    const f=filter.trim().toLocaleLowerCase();
+    const hits=keywords.filter(([word,desc])=>word.toLowerCase().includes(f)||desc.toLowerCase().includes(f));
+    $('keywordGrid').innerHTML=hits.map(([word,desc])=>`<article class="keyword"><code>${word.replaceAll('&','&amp;').replaceAll('<','&lt;')}</code><span class="tag">C11</span><p>${desc}</p></article>`).join('');
+    $('keywordCount').textContent=`${hits.length} / 44 個關鍵字`;
+    if(!hits.length)$('keywordGrid').innerHTML='<p class="note">找不到符合的關鍵字，試試其他搜尋詞。</p>';
+  }
+  $('keywordSearch').addEventListener('input',e=>renderKeywords(e.target.value));
+  renderKeywords();
+
+  function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  function startQuiz(){
+    clearTimers();
+    const count=Math.min(10,Math.max(1,Number($('questionCount').value)||10));
+    activeQuestions=shuffle(questions).slice(0,count);index=0;score=0;correct=0;wrong=0;skipped=0;history=[];locked=false;
+    showTab('quiz');setTabsEnabled(false);$('countdownView').classList.remove('hidden');$('questionView').classList.add('hidden');$('resultView').classList.add('hidden');
+    let n=3;$('countdownNumber').textContent=n;
+    countdownHandle=setInterval(()=>{n--;if(n<=0){clearInterval(countdownHandle);countdownHandle=null;showQuestion()}else $('countdownNumber').textContent=n},1000);
+  }
+  $('startBtn').addEventListener('click',startQuiz);
+  $('againBtn').addEventListener('click',()=>{showTab('home');startQuiz()});
+
+  function showQuestion(){
+    $('countdownView').classList.add('hidden');$('resultView').classList.add('hidden');$('questionView').classList.remove('hidden');
+    if(index>=activeQuestions.length){finishQuiz();return}
+    locked=false;
+    const q=activeQuestions[index];
+    $('questionNumber').textContent=`${index+1} / ${activeQuestions.length}`;
+    $('score').textContent=score;
+    $('progressBar').style.width=`${(index/activeQuestions.length)*100}%`;
+    $('questionText').textContent=q.q;
+    $('feedback').classList.add('hidden');$('feedback').textContent='';
+    $('yesBtn').disabled=false;$('noBtn').disabled=false;
+    deadline=Date.now()+15000;
+    updateTimer();
+    tickHandle=setInterval(updateTimer,100);
+  }
+  function updateTimer(){
+    const remaining=Math.max(0,deadline-Date.now());
+    const seconds=Math.ceil(remaining/1000);
+    $('timerNumber').textContent=seconds;
+    $('timerBar').style.width=`${Math.max(0,remaining/15000*100)}%`;
+    $('timerBar').style.background=seconds<=5?'#ed646b':'#f5cf78';
+    if(remaining<=0)timeUp();
+  }
+  function lockAnswers(){locked=true;clearInterval(tickHandle);tickHandle=null;$('yesBtn').disabled=true;$('noBtn').disabled=true}
+  function answer(value){
+    if(locked)return;lockAnswers();
+    const q=activeQuestions[index],isRight=value===q.a;
+    if(isRight){correct++;score++}else{wrong++;score=Math.max(-1,score-1)}
+    $('score').textContent=score;
+    $('feedback').classList.remove('hidden');
+    $('feedback').innerHTML=`<strong>${isRight?'🎉 答對了！ +1 分':'💡 答錯了！ −1 分'}</strong><br>${q.why}`;
+    history.push({q:q.q,answer:value?'是':'否',right:isRight,correct:q.a?'是':'否',why:q.why});
+    advanceHandle=setTimeout(nextQuestion,1250);
+  }
+  function timeUp(){
+    if(locked)return;lockAnswers();skipped++;
+    const q=activeQuestions[index];
+    $('feedback').classList.remove('hidden');
+    $('feedback').innerHTML=`<strong>⏰ 時間到！本題未作答，不加分也不扣分。</strong><br>正確答案：${q.a?'是':'否'}。${q.why}`;
+    history.push({q:q.q,answer:'未作答',right:null,correct:q.a?'是':'否',why:q.why});
+    advanceHandle=setTimeout(nextQuestion,950);
+  }
+  function nextQuestion(){clearTimeout(advanceHandle);advanceHandle=null;index++;showQuestion()}
+  $('yesBtn').addEventListener('click',()=>answer(true));$('noBtn').addEventListener('click',()=>answer(false));
+  function finishQuiz(){
+    clearTimers();setTabsEnabled(true);$('questionView').classList.add('hidden');$('countdownView').classList.add('hidden');$('resultView').classList.remove('hidden');
+    $('progressBar').style.width='100%';$('finalScore').textContent=`${score} 分`;
+    $('correctCount').textContent=correct;$('wrongCount').textContent=wrong;$('skipCount').textContent=skipped;
+    $('resultMessage').textContent=score>=activeQuestions.length*.8?'太棒了！你是聖誕 C 語言高手！':score>=0?'做得不錯！再複習關鍵字，挑戰更高分吧！':'別氣餒，先到自學區複習後再挑戰一次！';
+    $('reviewList').innerHTML=history.map((h,i)=>`<div class="review"><strong>第 ${i+1} 題 · ${h.right===null?'未作答':h.right?'答對':'答錯'}</strong><br>${h.q}<br>你的答案：${h.answer}　｜　正確答案：${h.correct}<br><span style="color:#c9ddd5">${h.why}</span></div>`).join('');
+  }
+
+  function normalizeShareUrl(raw){
+    let value=String(raw||'').trim();
+    if(!value)return {ok:false,message:'請先貼上公開網站網址。'};
+    if(!/^https?:\/\//i.test(value)) value='https://'+value;
+    try{
+      const u=new URL(value);
+      if(!['https:','http:'].includes(u.protocol))return {ok:false,message:'網址必須以 http:// 或 https:// 開頭。'};
+      if(!u.hostname || !u.hostname.includes('.'))return {ok:false,message:'請輸入完整網址，例如 https://example.com/'};
+      return {ok:true,url:u.href,secure:u.protocol==='https:',local:isLocalHost(u.hostname)};
+    }catch{return {ok:false,message:'網址格式不正確，請確認後再試一次。'}}
+  }
+  function isLocalHost(hostname){
+    const h=String(hostname).toLowerCase();
+    return h==='localhost'||h.endsWith('.local')||h==='127.0.0.1'||h==='::1'||
+      /^10\./.test(h)||/^192\.168\./.test(h)||/^172\.(1[6-9]|2\d|3[01])\./.test(h)||/^169\.254\./.test(h);
+  }
+  const current=window.location.href;
+  if(window.location.protocol==='https:'){
+    $('shareUrl').value=current;
+    $('hostingHint').textContent='已帶入目前 HTTPS 網址。產生 QR 後，請用手機行動網路掃描，確認頁面能公開開啟。';
+  }else if(window.location.protocol==='file:'){
+    $('hostingHint').textContent='目前是直接從電腦開啟 HTML（file://），本機檔案路徑無法讓其他人掃描加入。請先將此 HTML 上傳到公開網站，取得 https:// 網址後貼在上方。';
+  }
+  // Pure JavaScript QR encoder (QR Code Model 2, error correction level L).
+  // Generates QR codes locally in the browser without calling an external QR service.
+  function createQrMatrix(text){
+    const bytes=Array.from(new TextEncoder().encode(text));
+    const specs=[
+      {v:1,data:19,ecc:7,blocks:[19]},
+      {v:2,data:34,ecc:10,blocks:[34]},
+      {v:3,data:55,ecc:15,blocks:[55]},
+      {v:4,data:80,ecc:20,blocks:[80]},
+      {v:5,data:108,ecc:26,blocks:[108]},
+      {v:6,data:136,ecc:18,blocks:[68,68]},
+      {v:7,data:156,ecc:20,blocks:[78,78]},
+      {v:8,data:194,ecc:24,blocks:[97,97]},
+      {v:9,data:232,ecc:30,blocks:[116,116]}
+    ];
+    const spec=specs.find(s=>12+bytes.length*8<=s.data*8);
+    if(!spec)throw new Error('網址太長，請先使用短網址（最多約 230 個 UTF-8 位元組）。');
+
+    const bits=[];
+    const pushBits=(value,count)=>{for(let i=count-1;i>=0;i--)bits.push((value>>>i)&1)};
+    pushBits(4,4); // byte mode
+    pushBits(bytes.length,8);
+    bytes.forEach(b=>pushBits(b,8));
+    const capacity=spec.data*8;
+    for(let i=0;i<Math.min(4,capacity-bits.length);i++)bits.push(0);
+    while(bits.length%8)bits.push(0);
+    const data=[];
+    for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+    for(let pad=0;data.length<spec.data;pad++)data.push(pad%2===0?0xEC:0x11);
+
+    const gfMul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+    function rsGenerator(degree){
+      let poly=[1];
+      for(let i=0;i<degree;i++){
+        const next=Array(poly.length+1).fill(0),root=(()=>{let r=1;for(let k=0;k<i;k++)r=gfMul(r,2);return r})();
+        for(let j=0;j<poly.length;j++){next[j]^=poly[j];next[j+1]^=gfMul(poly[j],root)}
+        poly=next;
+      }
+      return poly.slice(1);
+    }
+    function rsRemainder(block,degree){
+      const gen=rsGenerator(degree),rem=Array(degree).fill(0);
+      for(const b of block){const factor=b^rem[0];for(let j=0;j<degree;j++)rem[j]=(j+1<degree?rem[j+1]:0)^gfMul(gen[j],factor)}
+      return rem;
+    }
+    const blocks=[];let offset=0;
+    for(const length of spec.blocks){blocks.push(data.slice(offset,offset+length));offset+=length}
+    const eccBlocks=blocks.map(b=>rsRemainder(b,spec.ecc));
+    const codewords=[];
+    for(let i=0;i<Math.max(...blocks.map(b=>b.length));i++)for(const b of blocks)if(i<b.length)codewords.push(b[i]);
+    for(let i=0;i<spec.ecc;i++)for(const b of eccBlocks)codewords.push(b[i]);
+
+    const size=17+4*spec.v;
+    const align={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46]}[spec.v];
+    function build(mask){
+      const modules=Array.from({length:size},()=>Array(size).fill(false));
+      const funcs=Array.from({length:size},()=>Array(size).fill(false));
+      function setFunc(x,y,dark){if(x>=0&&x<size&&y>=0&&y<size){modules[y][x]=!!dark;funcs[y][x]=true}}
+      function finder(cx,cy){for(let dy=-1;dy<=7;dy++)for(let dx=-1;dx<=7;dx++){const d=Math.max(Math.abs(dx-3),Math.abs(dy-3));setFunc(cx+dx,cy+dy,d!==2&&d<=3)}}
+      finder(0,0);finder(size-7,0);finder(0,size-7);
+      for(const cy of align)for(const cx of align){if(funcs[cy][cx])continue;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)setFunc(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+      for(let i=8;i<size-8;i++){if(!funcs[6][i])setFunc(i,6,i%2===0);if(!funcs[i][6])setFunc(6,i,i%2===0)}
+      if(spec.v>=7){let rem=spec.v<<12;for(let i=17;i>=12;i--)if((rem>>>i)&1)rem^=0x1F25<<(i-12);const vb=(spec.v<<12)|rem;for(let i=0;i<18;i++){const bit=((vb>>>i)&1)!==0;const a=size-11+i%3,b=Math.floor(i/3);setFunc(a,b,bit);setFunc(b,a,bit)}}
+      // Reserve both format-information areas; the final values are written after masking.
+      for(let i=0;i<6;i++)setFunc(8,i,false);
+      setFunc(8,7,false);setFunc(8,8,false);setFunc(7,8,false);
+      for(let i=9;i<15;i++)setFunc(14-i,8,false);
+      for(let i=0;i<8;i++)setFunc(size-1-i,8,false);
+      for(let i=8;i<15;i++)setFunc(8,size-15+i,false);
+      setFunc(8,size-8,true);
+
+      let bitIndex=0,upward=true;
+      for(let right=size-1;right>=1;right-=2){if(right===6)right=5;
+        for(let vert=0;vert<size;vert++){
+          const y=upward?size-1-vert:vert;
+          for(let j=0;j<2;j++){
+            const x=right-j;if(funcs[y][x])continue;
+            let bit=false;
+            if(bitIndex<codewords.length*8)bit=((codewords[bitIndex>>>3]>>>(7-(bitIndex&7)))&1)!==0;
+            let invert=false;
+            switch(mask){
+              case 0:invert=(x+y)%2===0;break;
+              case 1:invert=y%2===0;break;
+              case 2:invert=x%3===0;break;
+              case 3:invert=(x+y)%3===0;break;
+              case 4:invert=(Math.floor(y/2)+Math.floor(x/3))%2===0;break;
+              case 5:invert=(x*y)%2+(x*y)%3===0;break;
+              case 6:invert=((x*y)%2+(x*y)%3)%2===0;break;
+              case 7:invert=((x+y)%2+(x*y)%3)%2===0;break;
+            }
+            modules[y][x]=bit!==invert;bitIndex++;
+          }
+        }
+        upward=!upward;
+      }
+      const formatData=(1<<3)|mask;let rem=formatData<<10;
+      for(let i=14;i>=10;i--)if((rem>>>i)&1)rem^=0x537<<(i-10);
+      const formatBits=((formatData<<10)|rem)^0x5412;
+      for(let i=0;i<6;i++)setFunc(8,i,((formatBits>>>i)&1)!==0);
+      setFunc(8,7,((formatBits>>>6)&1)!==0);setFunc(8,8,((formatBits>>>7)&1)!==0);setFunc(7,8,((formatBits>>>8)&1)!==0);
+      for(let i=9;i<15;i++)setFunc(14-i,8,((formatBits>>>i)&1)!==0);
+      for(let i=0;i<8;i++)setFunc(size-1-i,8,((formatBits>>>i)&1)!==0);
+      for(let i=8;i<15;i++)setFunc(8,size-15+i,((formatBits>>>i)&1)!==0);
+      setFunc(8,size-8,true);
+      return modules;
+    }
+    function penalty(m){
+      let score=0;
+      function linePenalty(line){
+        let run=1;
+        for(let i=1;i<line.length;i++){if(line[i]===line[i-1])run++;else{if(run>=5)score+=3+run-5;run=1}}
+        if(run>=5)score+=3+run-5;
+        const str=line.map(v=>v?'1':'0').join('');
+        for(let i=0;i<=str.length-11;i++){const part=str.slice(i,i+11);if(part==='10111010000'||part==='00001011101')score+=40}
+      }
+      for(let y=0;y<size;y++)linePenalty(m[y]);
+      for(let x=0;x<size;x++)linePenalty(m.map(row=>row[x]));
+      for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++){const v=m[y][x];if(m[y][x+1]===v&&m[y+1][x]===v&&m[y+1][x+1]===v)score+=3}
+      let dark=0;for(const row of m)for(const v of row)if(v)dark++;
+      score+=Math.floor(Math.abs(dark*100/(size*size)-50)/5)*10;
+      return score;
+    }
+    let best=null,bestScore=Infinity;
+    for(let mask=0;mask<8;mask++){const m=build(mask),score=penalty(m);if(score<bestScore){best=m;bestScore=score}}
+    return best;
+  }
+  function renderQrLocally(text,frame){
+    const matrix=createQrMatrix(text),quiet=4,scale=7,side=(matrix.length+quiet*2)*scale;
+    const canvas=document.createElement('canvas');canvas.width=side;canvas.height=side;
+    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('此瀏覽器無法建立 QR 圖片。');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,side,side);ctx.fillStyle='#111';
+    for(let y=0;y<matrix.length;y++)for(let x=0;x<matrix.length;x++)if(matrix[y][x])ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
+    const dataUrl=canvas.toDataURL('image/png');
+    const img=document.createElement('img');img.alt='聖誕 C 語言測驗加入 QR Code';img.src=dataUrl;
+    frame.innerHTML='';frame.appendChild(img);
+    $('openQrLink').href=dataUrl;$('openQrLink').download='christmas-c-quiz-qrcode.png';$('openQrLink').classList.remove('hidden');
+  }
+  function makeQr(){
+    const parsed=normalizeShareUrl($('shareUrl').value);
+    if(!parsed.ok){
+      $('hostingHint').textContent=parsed.message+' 你目前若只有 HTML 檔，請先部署到公開網站再產生 QR Code。';
+      toast(parsed.message);
+      return;
+    }
+    $('shareUrl').value=parsed.url;
+    const frame=$('qrFrame');
+    frame.innerHTML='<div class="qr-placeholder">正在產生 QR Code…</div>';
+    $('openQrLink').classList.add('hidden');
+    try{
+      renderQrLocally(parsed.url,frame);
+      if(parsed.local){
+        $('hostingHint').textContent='QR Code 已產生，但這是本機／區域網路網址，只有同一網路中可存取的裝置可能打得開；要讓任何人加入，請改用公開 HTTPS 網址。';
+      }else if(!parsed.secure){
+        $('hostingHint').textContent='QR Code 已產生。此網址使用 HTTP，建議改用 HTTPS；分享前請用手機行動網路掃描測試。';
+      }else{
+        $('hostingHint').textContent='QR Code 已在本機產生，不需要外部 QR 服務。請用手機行動網路掃描測試，確認可開啟測驗頁面後，再分享給其他人。';
+      }
+    }catch(err){
+      frame.innerHTML='<div class="qr-placeholder">'+String(err.message||'QR Code 產生失敗。')+'</div>';
+      $('hostingHint').textContent=String(err.message||'QR Code 產生失敗。');
+      toast('QR Code 產生失敗');
+    }
+  }
+  $('makeQrBtn').addEventListener('click',makeQr);
+  $('copyUrlBtn').addEventListener('click',async()=>{
+    const val=$('shareUrl').value.trim();if(!val){toast('請先填入公開網址');return}
+    try{await navigator.clipboard.writeText(val);toast('網址已複製！')}catch{ $('shareUrl').select();toast('請使用 Ctrl+C 複製網址') }
+  });
+  if(window.location.protocol==='https:')makeQr();
+})();
+</script>
+</body>
+</html>
