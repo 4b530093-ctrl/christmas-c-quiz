@@ -785,20 +785,7 @@ function renderPlayerLists(room){
   `).join('')
   :'<p class="note">尚未有分數。</p>';
 }
-  const players=Object.entries(room.players||{}).map(([uid,p])=>({uid,...p}));
-  $m('multiPlayerCount').textContent=`（${players.length} 人）`;
-  $m('multiPlayerList').innerHTML=players.length?players
-    .sort((a,b)=>(Number(b.online)-Number(a.online))||a.name.localeCompare(b.name,'zh-Hant'))
-    .map(p=>`<div class="player-row"><span class="player-name">${esc(p.name)}${p.uid===room.hostUid?' 👑':''}</span><span class="player-meta">${p.online?'🟢 在線':'⚪ 離線'}</span></div>`).join('')
-    :'<p class="note">目前還沒有玩家。</p>';
 
-  const scores=room.scores||{};
-  const ranked=Object.entries(room.players||{}).map(([uid,player])=>({uid,...(scores[uid]||{score:0,correct:0,wrong:0,skipped:0}),name:player.name||scores[uid]?.name||'玩家'}))
-    .sort((a,b)=>(b.score-a.score)||(b.correct-a.correct)||a.name.localeCompare(b.name,'zh-Hant'));
-  $m('multiLeaderboard').innerHTML=ranked.length?ranked.map((p,i)=>
-    `<div class="rank-row"><span class="rank-number">${i===0?'👑':`#${i+1}`}</span><span class="player-name">${esc(p.name)}${p.uid===currentUser?.uid?'（你）':''}</span><span class="rank-score">${Number(p.score)||0} 分</span></div>`).join('')
-    :'<p class="note">尚未有分數。</p>';
-}
 function phaseLabel(phase){return ({lobby:'等待玩家加入',countdown:'準備倒數',question:'作答中',reveal:'本題結算',finished:'測驗結束'})[phase]||'連線中';}
 function hideAllStages(){
   ['multiLobbyPanel','multiCountdownPanel','multiQuestionPanel','multiRevealPanel','multiFinishedPanel'].forEach(id=>setPanel(id,false));
@@ -981,23 +968,9 @@ async function connectToRoom(code){
 
   attachRoom(clean);
 }
-  if(!currentUser)throw new Error('登入中，請稍後再試。');
-  const clean=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(!/^[A-Z0-9]{6}$/.test(clean))throw new Error('房間代碼需要是 6 個英數字。');
-  const name=String($m('multiName').value||'').trim().slice(0,16);
-  if(!name)throw new Error('請先輸入暱稱。');
-  const r=ref(db,roomPath(clean));
-  const snap=await get(r);if(!snap.exists())throw new Error('找不到這個房間，請確認代碼。');
-  const room=snap.val(),existing=room.players?.[currentUser.uid];
-  if(room.game?.phase!=='lobby'&&!existing)throw new Error('測驗已開始，房主暫時不接受新玩家加入。');
-  const playerRef=ref(db,`${roomPath(clean)}/players/${currentUser.uid}`);
-  await set(playerRef,{name,online:true,joinedAt:existing?.joinedAt||Date.now()});
-  await onDisconnect(playerRef).update({online:false});
-  localStorage.setItem(guestNameKey,name);
-  attachRoom(clean);
-}
-function attachRoom(code){
-  if(roomUnsubscribe)roomUnsubscribe();
+ 
+  function attachRoom(code){
+     if(roomUnsubscribe)roomUnsubscribe();
   clearMultiTimers();currentRoomCode=code;myAnsweredRound=-1;watchedSubmissionRound=-1;
   setPanel('multiSetup',false);setPanel('multiRoomView',true);
   const roomRef=ref(db,roomPath(code));
