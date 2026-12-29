@@ -735,6 +735,56 @@ function detachRoom(){
   setPanel('multiSetup',true);setPanel('multiRoomView',false);
 }
 function renderPlayerLists(room){
+  const scores=room.scores||{};
+
+  // 以 players 中的最新暱稱作為唯一顯示名稱
+  const players=Object.entries(room.players||{}).map(([uid,p])=>({
+    uid,
+    name:String(p.name||scores[uid]?.name||'玩家'),
+    online:!!p.online
+  }));
+
+  $m('multiPlayerCount').textContent=`（${players.length} 人）`;
+
+  $m('multiPlayerList').innerHTML=players.length?players
+    .slice()
+    .sort((a,b)=>(Number(b.online)-Number(a.online))||
+      a.name.localeCompare(b.name,'zh-Hant'))
+    .map(p=>`
+      <div class="player-row">
+        <span class="player-name">
+          ${esc(p.name)}${p.uid===room.hostUid?' 👑':''}
+        </span>
+        <span class="player-meta">
+          ${p.online?'🟢 在線':'⚪ 離線'}
+        </span>
+      </div>
+    `).join('')
+    :'<p class="note">目前還沒有玩家。</p>';
+
+  const ranked=players.map(player=>({
+    ...player,
+    score:Number(scores[player.uid]?.score)||0,
+    correct:Number(scores[player.uid]?.correct)||0,
+    wrong:Number(scores[player.uid]?.wrong)||0,
+    skipped:Number(scores[player.uid]?.skipped)||0
+  })).sort((a,b)=>
+    (b.score-a.score)||
+    (b.correct-a.correct)||
+    a.name.localeCompare(b.name,'zh-Hant')
+  );
+
+  $m('multiLeaderboard').innerHTML=ranked.length?ranked.map((p,i)=>`
+    <div class="rank-row">
+      <span class="rank-number">${i===0?'👑':`#${i+1}`}</span>
+      <span class="player-name">
+        ${esc(p.name)}${p.uid===currentUser?.uid?'（你）':''}
+      </span>
+      <span class="rank-score">${p.score} 分</span>
+    </div>
+  `).join('')
+  :'<p class="note">尚未有分數。</p>';
+}
   const players=Object.entries(room.players||{}).map(([uid,p])=>({uid,...p}));
   $m('multiPlayerCount').textContent=`（${players.length} 人）`;
   $m('multiPlayerList').innerHTML=players.length?players
@@ -876,6 +926,61 @@ function watchSubmissionCount(round){
 function stopWatchingSubmissions(){if(submissionUnsubscribe){submissionUnsubscribe();submissionUnsubscribe=null;}watchedSubmissionRound=-1;}
 
 async function connectToRoom(code){
+  if(!currentUser)throw new Error('登入中，請稍後再試。');
+
+  const clean=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!/^[A-Z0-9]{6}$/.test(clean))
+    throw new Error('房間代碼需要是 6 個英數字。');
+
+  const name=String($m('multiName').value||'').trim().slice(0,16);
+  if(!name)throw new Error('請先輸入暱稱。');
+
+  const r=ref(db,roomPath(clean));
+  const snap=await get(r);
+
+  if(!snap.exists())throw new Error('找不到這個房間，請確認代碼。');
+
+  const room=snap.val();
+  const uid=currentUser.uid;
+  const existing=room.players?.[uid];
+  const phase=room.game?.phase||'lobby';
+
+  // 已結束的測驗不接受新玩家
+  if(phase==='finished'&&!existing){
+    throw new Error('這場測驗已經結束，無法加入。');
+  }
+
+  // 玩家名單與排行榜使用同一個最新暱稱
+  const playerData={
+    ...(existing||{}),
+    name,
+    online:true,
+    joinedAt:existing?.joinedAt||Date.now()
+  };
+
+  const oldScore=room.scores?.[uid]||{};
+  const scoreData={
+    ...oldScore,
+    name,
+    score:Number(oldScore.score)||0,
+    correct:Number(oldScore.correct)||0,
+    wrong:Number(oldScore.wrong)||0,
+    skipped:Number(oldScore.skipped)||0
+  };
+
+  // 同時更新玩家資料與排行榜資料
+  await update(r,{
+    [`players/${uid}`]:playerData,
+    [`scores/${uid}`]:scoreData
+  });
+
+  const playerRef=ref(db,`${roomPath(clean)}/players/${uid}`);
+  await onDisconnect(playerRef).update({online:false});
+
+  localStorage.setItem(guestNameKey,name);
+
+  attachRoom(clean);
+}
   if(!currentUser)throw new Error('登入中，請稍後再試。');
   const clean=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(!/^[A-Z0-9]{6}$/.test(clean))throw new Error('房間代碼需要是 6 個英數字。');
