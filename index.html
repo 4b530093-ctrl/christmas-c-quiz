@@ -109,6 +109,35 @@
   .url-row input{flex:1;min-width:0}
   .warning{border:1px solid rgba(245,207,120,.35);background:rgba(245,207,120,.08);border-radius:14px;padding:12px 14px;color:#f8e5b6;line-height:1.6;font-size:.9rem;margin-top:16px}
   footer{text-align:center;color:#94b8ac;font-size:.82rem;margin-top:22px}
+  .multi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+  .multi-card{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .multi-card h3{margin:0 0 12px;color:var(--gold);font-size:1.05rem}
+  .multi-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+  .multi-fields .field{min-width:0}
+  .multi-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:15px}
+  .player-list,.leaderboard{display:grid;gap:8px}
+  .player-row,.rank-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:12px}
+  .player-name{font-weight:800;overflow-wrap:anywhere}
+  .player-meta{font-size:.8rem;color:var(--muted)}
+  .rank-number{color:var(--gold);font-weight:950;min-width:28px}
+  .rank-score{font-weight:950;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .multi-stage{text-align:center;padding:22px 10px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.045);margin:16px 0}
+  .multi-stage .stage-number{font-size:clamp(3rem,12vw,5rem);line-height:1;color:var(--gold);font-weight:1000}
+  .multi-stage h3{font-size:1.35rem;margin:8px 0}
+  .multi-stage p{color:var(--muted);line-height:1.6}
+  .multi-room-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .multi-room-code{font-size:1.15rem;font-weight:950;color:var(--gold);letter-spacing:.13em}
+  .multi-status{color:var(--muted);font-size:.9rem}
+  .multi-share{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:14px;align-items:center}
+  .multi-share .qr-frame{width:150px;min-height:150px;padding:9px;border-radius:12px}
+  .multi-share .qr-frame img{max-width:132px}
+  .multi-divider{height:1px;background:var(--line);margin:18px 0}
+  .multi-answer-state{font-weight:850;color:var(--gold);margin-top:12px;min-height:1.5em}
+  .multi-table-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .multi-table-title h3{margin:0;color:var(--gold)}
+  .multi-winner{font-size:1.25rem;font-weight:950;color:var(--gold);margin:14px 0}
+  .multi-config{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;overflow-wrap:anywhere}
+  @media(max-width:650px){.multi-grid,.multi-fields{grid-template-columns:1fr}.multi-share{grid-template-columns:1fr}.multi-share .qr-frame{margin:8px auto 0}}
   .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#fff8e9;color:#20352c;padding:10px 16px;border-radius:12px;font-weight:750;z-index:9;transition:.2s}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   @media(max-width:650px){.setup-grid{grid-template-columns:1fr}.share-box{grid-template-columns:1fr}.answer-row{gap:9px}.answer{padding:15px 8px}.quiz-head{align-items:flex-start}.timer-wrap{width:100%}.result-grid{gap:7px}.result-grid .stat-card{padding:10px 5px}}
@@ -129,6 +158,7 @@
     <button class="tab active" data-tab="home">🎁 開始測驗</button>
     <button class="tab" data-tab="learn">📚 關鍵字自學</button>
     <button class="tab" data-tab="share">📱 QR Code 加入</button>
+    <button class="tab" data-tab="multi">🏆 多人 PK</button>
   </nav>
 
   <section id="home" class="panel">
@@ -224,6 +254,104 @@
     </div>
   </section>
 
+  <section id="multi" class="panel hidden">
+    <h2 class="section-title">🏆 聖誕 C 語言多人 PK</h2>
+    <p class="sub">房主建立房間後分享房號或 QR Code，其他人輸入暱稱加入。所有人同步看到同一題、每題 15 秒，結算後即時更新每個人的分數與排名。</p>
+    <div id="firebaseSetupNotice" class="warning">
+      Firebase Web App 與 Realtime Database 網址已設定。請確認 Authentication 的 Anonymous 匿名登入已啟用，並發布專用資料庫安全規則，再重新部署 GitHub Pages。
+    </div>
+    <div id="multiSetup">
+      <div class="multi-fields">
+        <div class="field">
+          <label for="multiName">你的暱稱</label>
+          <input id="multiName" type="text" maxlength="16" placeholder="輸入暱稱（最多 16 字）" />
+        </div>
+        <div class="field">
+          <label for="multiRoomCode">房間代碼</label>
+          <input id="multiRoomCode" type="text" maxlength="6" placeholder="例如 ABC123" style="text-transform:uppercase" />
+        </div>
+        <div class="field">
+          <label for="multiQuestionCount">房主選擇題數</label>
+          <select id="multiQuestionCount">
+            <option value="1">1 題</option><option value="2">2 題</option><option value="3">3 題</option><option value="4">4 題</option><option value="5">5 題</option><option value="6">6 題</option><option value="7">7 題</option><option value="8">8 題</option><option value="9">9 題</option><option value="10" selected>10 題</option>
+          </select>
+        </div>
+      </div>
+      <div class="multi-actions">
+        <button id="createRoomBtn" class="btn primary" disabled>🎄 建立 PK 房間</button>
+        <button id="joinRoomBtn" class="btn gold" disabled>🚪 加入房間</button>
+      </div>
+      <p id="firebaseConnectionText" class="note">尚未連線。完成 Firebase 設定並重新部署後，這裡會顯示連線狀態。</p>
+    </div>
+
+    <div id="multiRoomView" class="hidden">
+      <div class="multi-room-top">
+        <div>房間代碼：<span id="multiRoomCodeDisplay" class="multi-room-code">------</span></div>
+        <span id="multiPhaseLabel" class="pill">等待玩家加入</span>
+      </div>
+      <div class="multi-share multi-card">
+        <div>
+          <h3>📱 邀請其他玩家</h3>
+          <label for="multiInviteUrl">房間加入網址</label>
+          <div class="url-row"><input id="multiInviteUrl" type="url" readonly /><button id="copyInviteBtn" class="btn gold">複製</button></div>
+          <p class="note">把網址傳給朋友，或讓朋友掃描右側 QR Code。加入後就會出現在房間名單。</p>
+        </div>
+        <div id="multiRoomQr" class="qr-frame"><div class="qr-placeholder">房間 QR Code</div></div>
+      </div>
+      <div class="multi-grid">
+        <div class="multi-card">
+          <h3>👥 玩家名單 <span id="multiPlayerCount" class="player-meta"></span></h3>
+          <div id="multiPlayerList" class="player-list"></div>
+        </div>
+        <div class="multi-card">
+          <div class="multi-table-title"><h3>🏆 即時排行榜</h3><span class="player-meta">每題結算更新</span></div>
+          <div id="multiLeaderboard" class="leaderboard"></div>
+        </div>
+      </div>
+      <div id="multiLobbyPanel" class="multi-stage">
+        <h3>🎁 等待房主開始</h3>
+        <p id="multiLobbyMessage">玩家加入後，房主可以開始測驗。</p>
+        <div class="multi-actions" style="justify-content:center">
+          <button id="multiStartBtn" class="btn primary hidden">開始多人 PK（3 秒倒數）</button>
+        </div>
+      </div>
+      <div id="multiCountdownPanel" class="multi-stage hidden">
+        <div class="stage-number" id="multiCountdownNumber">3</div>
+        <h3>準備開始！</h3><p>所有玩家即將進入同一題。</p>
+      </div>
+      <div id="multiQuestionPanel" class="hidden">
+        <div class="quiz-head">
+          <span class="pill">題目 <strong id="multiQuestionNumber">1 / 10</strong></span>
+          <span class="pill">你的分數 <strong id="multiMyScore">0</strong></span>
+          <div class="timer-wrap"><span class="pill">剩餘時間</span><div class="timer-track"><span id="multiTimerBar"></span></div><span id="multiTimerNumber" class="timer-number">15</span></div>
+        </div>
+        <div class="question-card">
+          <div class="q-kicker">C LANGUAGE · MULTIPLAYER PK</div>
+          <div id="multiQuestionText" class="question"></div>
+          <div class="answer-row"><button id="multiYesBtn" class="answer yes">✅ 是</button><button id="multiNoBtn" class="answer no">❌ 否</button></div>
+          <div id="multiAnswerState" class="multi-answer-state"></div>
+        </div>
+        <p id="multiAnswerProgress" class="note" style="text-align:center"></p>
+      </div>
+      <div id="multiRevealPanel" class="multi-stage hidden">
+        <div class="stage-number" id="multiRoundResultIcon">🎉</div>
+        <h3 id="multiRoundResultTitle">本題結算</h3>
+        <p id="multiRoundResultText"></p>
+        <p id="multiExplanation"></p>
+      </div>
+      <div id="multiFinishedPanel" class="multi-stage hidden">
+        <div class="stage-number">🏆</div>
+        <h3>多人 PK 結束！</h3>
+        <div id="multiWinner" class="multi-winner"></div>
+        <p>最終排名已更新，恭喜所有完成挑戰的玩家！</p>
+      </div>
+      <div class="multi-actions">
+        <button id="leaveRoomBtn" class="btn">離開房間</button>
+      </div>
+    </div>
+    <p class="warning">計分規則與單人版相同：答對 +1、答錯 −1（最低 −1）、未作答 0 分。房主的瀏覽器必須保持開啟，才能負責題目倒數與每題結算。</p>
+  </section>
+
   <footer>Made with ❄️ for a merry C programming Christmas</footer>
 </main>
 <div id="toast" class="toast" role="status"></div>
@@ -242,6 +370,7 @@
     {q:'scanf 是 C 語言關鍵字。',a:false,why:'正確答案是「否」。scanf 是標準輸入函式，宣告於 stdio.h，不是關鍵字。'},
     {q:'sizeof 是 C 語言關鍵字，可用來取得型態或物件的大小。',a:true,why:'正確！sizeof 是 C 關鍵字，結果表示大小，單位是 byte。'}
   ];
+  window.christmasQuizQuestions = questions;
   const keywords = [
     ['auto','自動儲存期的區域變數儲存類別說明詞。'],['break','立即結束所在的最內層迴圈或 switch。'],['case','switch 敘述中的分支標籤。'],['char','字元型整數型別。'],
     ['const','型別限定詞，限制透過該識別方式修改物件。'],['continue','略過本輪迴圈剩餘部分，進入下一輪。'],['default','switch 中沒有其他 case 符合時的預設分支。'],['do','建立 do-while 迴圈。'],
@@ -264,7 +393,7 @@
   function setTabsEnabled(enabled){document.querySelectorAll('.tab').forEach(b=>b.disabled=!enabled)}
   function showTab(name){
     if(name!=='quiz' && countdownHandle){clearTimers()}
-    ['home','learn','quiz','share'].forEach(id=>$(id).classList.toggle('hidden',id!==name));
+    ['home','learn','quiz','share','multi'].forEach(id=>$(id).classList.toggle('hidden',id!==name));
     document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   }
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -535,7 +664,335 @@
     try{await navigator.clipboard.writeText(val);toast('網址已複製！')}catch{ $('shareUrl').select();toast('請使用 Ctrl+C 複製網址') }
   });
   if(window.location.protocol==='https:')makeQr();
+  // Multiplayer room invites reuse the same local QR encoder.
+  window.renderChristmasQr = renderQrLocally;
 })();
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {
+  getDatabase, ref, set, get, update, onValue, onDisconnect, runTransaction, off
+} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
+
+// Firebase 網頁設定：使用者提供的 Web App config 與 Realtime Database URL。
+// 已移除使用者貼上網址尾端多出的 "/ : null"，只保留有效的 HTTPS Database endpoint。
+const firebaseConfig = {
+  apiKey: 'AIzaSyBqUo-caFFCGESBzktBl6H9_FEQ7kuxw8Q',
+  authDomain: 'christmas-c-quiz.firebaseapp.com',
+  databaseURL: 'https://christmas-c-quiz-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'christmas-c-quiz',
+  storageBucket: 'christmas-c-quiz.firebasestorage.app',
+  messagingSenderId: '794111802578',
+  appId: '1:794111802578:web:c5f6b0b2d1548a8455810b'
+};
+
+const $m = id => document.getElementById(id);
+const validConfig = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.projectId === 'christmas-c-quiz' &&
+  firebaseConfig.authDomain &&
+  firebaseConfig.appId &&
+  /^https:\/\//.test(firebaseConfig.databaseURL) &&
+  !firebaseConfig.databaseURL.includes('console.firebase.google.com')
+);
+
+let app=null, auth=null, db=null, currentUser=null, currentRoomCode='', currentRoom=null;
+let roomUnsubscribe=null, submissionUnsubscribe=null, transitionTimer=null, ticker=null;
+let hostTransitionKey='', watchedSubmissionRound=-1, myAnsweredRound=-1, busyTransition=false;
+const guestNameKey='christmasCPkName';
+
+function showMultiToast(message){
+  const el=$m('toast'); if(!el)return; el.textContent=message; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2300);
+}
+function esc(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function setMultiStatus(text){$m('firebaseConnectionText').textContent=text;}
+function roomPath(code){return `rooms/${code}`;}
+function isHost(room=currentRoom){return !!room && !!currentUser && room.hostUid===currentUser.uid;}
+function getInviteUrl(code){const u=new URL(window.location.href);u.search='';u.hash='';u.searchParams.set('room',code);return u.href;}
+function makeCode(){
+  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes=new Uint8Array(6);crypto.getRandomValues(bytes);
+  return Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');
+}
+function shuffleIds(){
+  const ids=Array.from({length:10},(_,i)=>i);
+  for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+  return ids;
+}
+function setPanel(id,visible){$m(id).classList.toggle('hidden',!visible);}
+function clearMultiTimers(){
+  if(transitionTimer){clearTimeout(transitionTimer);transitionTimer=null;}
+  if(ticker){clearInterval(ticker);ticker=null;}
+  hostTransitionKey='';
+}
+function detachRoom(){
+  clearMultiTimers();
+  if(roomUnsubscribe){roomUnsubscribe();roomUnsubscribe=null;}
+  if(submissionUnsubscribe){submissionUnsubscribe();submissionUnsubscribe=null;}
+  currentRoomCode='';currentRoom=null;watchedSubmissionRound=-1;myAnsweredRound=-1;
+  setPanel('multiSetup',true);setPanel('multiRoomView',false);
+}
+function renderPlayerLists(room){
+  const players=Object.entries(room.players||{}).map(([uid,p])=>({uid,...p}));
+  $m('multiPlayerCount').textContent=`（${players.length} 人）`;
+  $m('multiPlayerList').innerHTML=players.length?players
+    .sort((a,b)=>(Number(b.online)-Number(a.online))||a.name.localeCompare(b.name,'zh-Hant'))
+    .map(p=>`<div class="player-row"><span class="player-name">${esc(p.name)}${p.uid===room.hostUid?' 👑':''}</span><span class="player-meta">${p.online?'🟢 在線':'⚪ 離線'}</span></div>`).join('')
+    :'<p class="note">目前還沒有玩家。</p>';
+
+  const scores=room.scores||{};
+  const ranked=Object.entries(room.players||{}).map(([uid,player])=>({uid,...(scores[uid]||{score:0,correct:0,wrong:0,skipped:0}),name:player.name||scores[uid]?.name||'玩家'}))
+    .sort((a,b)=>(b.score-a.score)||(b.correct-a.correct)||a.name.localeCompare(b.name,'zh-Hant'));
+  $m('multiLeaderboard').innerHTML=ranked.length?ranked.map((p,i)=>
+    `<div class="rank-row"><span class="rank-number">${i===0?'👑':`#${i+1}`}</span><span class="player-name">${esc(p.name)}${p.uid===currentUser?.uid?'（你）':''}</span><span class="rank-score">${Number(p.score)||0} 分</span></div>`).join('')
+    :'<p class="note">尚未有分數。</p>';
+}
+function phaseLabel(phase){return ({lobby:'等待玩家加入',countdown:'準備倒數',question:'作答中',reveal:'本題結算',finished:'測驗結束'})[phase]||'連線中';}
+function hideAllStages(){
+  ['multiLobbyPanel','multiCountdownPanel','multiQuestionPanel','multiRevealPanel','multiFinishedPanel'].forEach(id=>setPanel(id,false));
+}
+function renderRoom(room){
+  currentRoom=room;
+  setPanel('multiSetup',false);setPanel('multiRoomView',true);
+  $m('multiRoomCodeDisplay').textContent=currentRoomCode;
+  $m('multiPhaseLabel').textContent=phaseLabel(room.game?.phase||'lobby');
+  renderPlayerLists(room);
+  const invite=getInviteUrl(currentRoomCode);
+  $m('multiInviteUrl').value=invite;
+  try{window.renderChristmasQr?.(invite,$m('multiRoomQr'));}catch(e){$m('multiRoomQr').textContent='QR Code 產生失敗';}
+
+  const host=isHost(room),phase=room.game?.phase||'lobby',game=room.game||{};
+  $m('multiStartBtn').classList.toggle('hidden',!(host&&phase==='lobby'));
+  $m('multiLobbyMessage').textContent=host?'邀請玩家掃描 QR Code 或輸入房號。人數到齊後按下開始。':'已成功加入！等待房主開始測驗。';
+  hideAllStages();
+  if(phase==='lobby'){
+    setPanel('multiLobbyPanel',true);
+  }else if(phase==='countdown'){
+    setPanel('multiCountdownPanel',true);
+    startTicker();
+  }else if(phase==='question'){
+    setPanel('multiQuestionPanel',true);
+    const q=window.christmasQuizQuestions?.[game.order?.[game.currentIndex]];
+    if(q){
+      $m('multiQuestionNumber').textContent=`${game.currentIndex+1} / ${game.questionCount}`;
+      $m('multiQuestionText').textContent=q.q;
+    }
+    const myScore=room.scores?.[currentUser.uid]?.score??0;
+    $m('multiMyScore').textContent=myScore;
+    const canAnswer=Date.now()<game.phaseEndsAt && myAnsweredRound!==game.currentIndex;
+    $m('multiYesBtn').disabled=!canAnswer;$m('multiNoBtn').disabled=!canAnswer;
+    $m('multiAnswerState').textContent=myAnsweredRound===game.currentIndex?'✅ 已送出答案，等待本題結算。':'請在 15 秒內選擇「是」或「否」。';
+    $m('multiAnswerProgress').textContent=host?`已有 ${Number(game.answeredCount)||0} / ${Object.keys(room.players||{}).length} 位玩家完成作答。`:'答案已送出後會鎖定，時間到自動結算。';
+    startTicker();
+  }else if(phase==='reveal'){
+    setPanel('multiRevealPanel',true);
+    const result=game.lastResults?.[currentUser.uid];
+    $m('multiRoundResultIcon').textContent=result?.status==='correct'?'🎉':result?.status==='wrong'?'💡':'⏰';
+    $m('multiRoundResultTitle').textContent=result?.status==='correct'?'你答對了！ +1 分':result?.status==='wrong'?'你答錯了！ −1 分': '本題未作答，0 分';
+    $m('multiRoundResultText').textContent=`正確答案：${game.lastCorrect?'是':'否'}。你的目前總分：${room.scores?.[currentUser.uid]?.score??0} 分。`;
+    $m('multiExplanation').textContent=game.lastWhy||'';
+  }else if(phase==='finished'){
+    setPanel('multiFinishedPanel',true);
+    const ranked=Object.entries(room.scores||{}).map(([uid,s])=>({uid,...s,name:room.players?.[uid]?.name||s.name||'玩家'})).sort((a,b)=>(b.score-a.score)||(b.correct-a.correct));
+    $m('multiWinner').textContent=ranked.length?`冠軍：${ranked[0].name}（${ranked[0].score} 分）`:'本場沒有玩家資料';
+  }
+  if(host && ['countdown','question','reveal'].includes(phase))scheduleHostTransition(room);
+  if(host && phase==='question')watchSubmissionCount(game.currentIndex);
+  else stopWatchingSubmissions();
+}
+function updateMultiTimer(){
+  if(!currentRoom?.game)return;
+  const g=currentRoom.game;
+  if(g.phase==='countdown'){
+    const n=Math.max(0,Math.ceil((g.phaseEndsAt-Date.now())/1000));
+    $m('multiCountdownNumber').textContent=n||'開始！';
+  }
+  if(g.phase==='question'){
+    const ms=Math.max(0,g.phaseEndsAt-Date.now());
+    const sec=Math.ceil(ms/1000);
+    $m('multiTimerNumber').textContent=sec;
+    $m('multiTimerBar').style.width=`${Math.max(0,ms/15000*100)}%`;
+    $m('multiTimerBar').style.background=sec<=5?'#ed646b':'#f5cf78';
+    if(ms<=0){$m('multiYesBtn').disabled=true;$m('multiNoBtn').disabled=true;$m('multiAnswerState').textContent=myAnsweredRound===g.currentIndex?'✅ 已送出答案，等待本題結算。':'⏰ 時間到，等待房主結算。';}
+  }
+}
+function startTicker(){if(ticker)return;ticker=setInterval(updateMultiTimer,100);updateMultiTimer();}
+function scheduleHostTransition(room){
+  const g=room.game;
+  const key=`${g.phase}:${g.currentIndex}:${g.phaseEndsAt}`;
+  if(key===hostTransitionKey||transitionTimer)return;
+  hostTransitionKey=key;
+  const delay=Math.max(0,Number(g.phaseEndsAt||Date.now())-Date.now()+80);
+  transitionTimer=setTimeout(()=>{transitionTimer=null;hostAdvance(key).catch(err=>showMultiToast('房主同步失敗：'+err.message));},delay);
+}
+async function hostAdvance(expectedKey){
+  if(!currentUser||!currentRoomCode||busyTransition)return;
+  busyTransition=true;
+  try{
+    const base=ref(db,roomPath(currentRoomCode));
+    const snap=await get(base);if(!snap.exists())return;
+    const room=snap.val(),g=room.game;
+    const key=`${g.phase}:${g.currentIndex}:${g.phaseEndsAt}`;
+    if(room.hostUid!==currentUser.uid||key!==expectedKey||Date.now()<g.phaseEndsAt)return;
+    if(g.phase==='countdown'){
+      await set(ref(db,`${roomPath(currentRoomCode)}/game`),{...g,phase:'question',phaseEndsAt:Date.now()+15000,answeredCount:0});
+    }else if(g.phase==='question'){
+      const q=window.christmasQuizQuestions[g.order[g.currentIndex]];
+      const subSnap=await get(ref(db,`submissions/${currentRoomCode}/${g.currentIndex}`));
+      const submissions=subSnap.val()||{};
+      const scores={...(room.scores||{})},lastResults={};
+      for(const [uid,player] of Object.entries(room.players||{})){
+        const current=scores[uid]||{name:player.name,score:0,correct:0,wrong:0,skipped:0};
+        const submitted=submissions[uid];
+        if(!submitted){current.skipped=(current.skipped||0)+1;lastResults[uid]={status:'skipped'};}
+        else if(submitted.value===q.a){current.score=(current.score||0)+1;current.correct=(current.correct||0)+1;lastResults[uid]={status:'correct'};}
+        else{current.score=Math.max(-1,(current.score||0)-1);current.wrong=(current.wrong||0)+1;lastResults[uid]={status:'wrong'};}
+        current.name=player.name;scores[uid]=current;
+      }
+      await set(ref(db,`${roomPath(currentRoomCode)}/scores`),scores);
+      await set(ref(db,`${roomPath(currentRoomCode)}/game`),{...g,phase:'reveal',phaseEndsAt:Date.now()+2600,answeredCount:Object.keys(submissions).length,lastCorrect:q.a,lastWhy:q.why,lastResults});
+    }else if(g.phase==='reveal'){
+      if(g.currentIndex+1>=g.questionCount){
+        await set(ref(db,`${roomPath(currentRoomCode)}/game`),{...g,phase:'finished',phaseEndsAt:0});
+      }else{
+        await set(ref(db,`${roomPath(currentRoomCode)}/game`),{...g,phase:'question',currentIndex:g.currentIndex+1,phaseEndsAt:Date.now()+15000,answeredCount:0,lastResults:null});
+      }
+    }
+  }finally{busyTransition=false;}
+}
+function watchSubmissionCount(round){
+  if(watchedSubmissionRound===round||!currentRoomCode)return;
+  stopWatchingSubmissions();watchedSubmissionRound=round;
+  const subRef=ref(db,`submissions/${currentRoomCode}/${round}`);
+  submissionUnsubscribe=onValue(subRef,snap=>{
+    const count=Object.keys(snap.val()||{}).length;
+    if(isHost()&&currentRoom?.game?.phase==='question'&&count!==(currentRoom.game.answeredCount||0)){
+      update(ref(db,`${roomPath(currentRoomCode)}/game`),{answeredCount:count}).catch(()=>{});
+    }
+  });
+}
+function stopWatchingSubmissions(){if(submissionUnsubscribe){submissionUnsubscribe();submissionUnsubscribe=null;}watchedSubmissionRound=-1;}
+
+async function connectToRoom(code){
+  if(!currentUser)throw new Error('登入中，請稍後再試。');
+  const clean=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!/^[A-Z0-9]{6}$/.test(clean))throw new Error('房間代碼需要是 6 個英數字。');
+  const name=String($m('multiName').value||'').trim().slice(0,16);
+  if(!name)throw new Error('請先輸入暱稱。');
+  const r=ref(db,roomPath(clean));
+  const snap=await get(r);if(!snap.exists())throw new Error('找不到這個房間，請確認代碼。');
+  const room=snap.val(),existing=room.players?.[currentUser.uid];
+  if(room.game?.phase!=='lobby'&&!existing)throw new Error('測驗已開始，房主暫時不接受新玩家加入。');
+  const playerRef=ref(db,`${roomPath(clean)}/players/${currentUser.uid}`);
+  await set(playerRef,{name,online:true,joinedAt:existing?.joinedAt||Date.now()});
+  await onDisconnect(playerRef).update({online:false});
+  localStorage.setItem(guestNameKey,name);
+  attachRoom(clean);
+}
+function attachRoom(code){
+  if(roomUnsubscribe)roomUnsubscribe();
+  clearMultiTimers();currentRoomCode=code;myAnsweredRound=-1;watchedSubmissionRound=-1;
+  setPanel('multiSetup',false);setPanel('multiRoomView',true);
+  const roomRef=ref(db,roomPath(code));
+  roomUnsubscribe=onValue(roomRef,snap=>{
+    if(!snap.exists()){detachRoom();showMultiToast('房間已不存在。');return;}
+    const room=snap.val();
+    if(room.players?.[currentUser.uid] && !room.players[currentUser.uid].online){
+      const pRef=ref(db,`${roomPath(code)}/players/${currentUser.uid}`);
+      update(pRef,{online:true}).catch(()=>{});
+    }
+    const previousRound=currentRoom?.game?.currentIndex;
+    const previousPhase=currentRoom?.game?.phase;
+    currentRoom=room;
+    if(room.game?.phase==='question'&&(previousRound!==room.game.currentIndex||previousPhase!=='question')){
+      myAnsweredRound=-1;
+      get(ref(db,`submissions/${code}/${room.game.currentIndex}/${currentUser.uid}`)).then(a=>{
+        if(a.exists()&&currentRoom?.game?.currentIndex===room.game.currentIndex){myAnsweredRound=room.game.currentIndex;renderRoom(currentRoom);}
+      }).catch(()=>{});
+    }
+    renderRoom(room);
+  },err=>showMultiToast('房間連線中斷：'+err.message));
+}
+async function createRoom(){
+  const name=String($m('multiName').value||'').trim().slice(0,16);
+  if(!name)throw new Error('請先輸入暱稱。');
+  const count=Math.max(1,Math.min(10,Number($m('multiQuestionCount').value)||10));
+  let code='',roomRef=null;
+  for(let i=0;i<8;i++){
+    code=makeCode();roomRef=ref(db,roomPath(code));
+    const exists=await get(ref(db,`${roomPath(code)}/hostUid`));
+    if(!exists.exists())break;
+    code='';
+  }
+  if(!code)throw new Error('暫時無法建立房號，請再試一次。');
+  await set(ref(db,`${roomPath(code)}/hostUid`),currentUser.uid);
+  await set(ref(db,`${roomPath(code)}/players/${currentUser.uid}`),{name,online:true,joinedAt:Date.now()});
+  const scores={[currentUser.uid]:{name,score:0,correct:0,wrong:0,skipped:0}};
+  await set(ref(db,`${roomPath(code)}/scores`),scores);
+  await set(ref(db,`${roomPath(code)}/game`),{phase:'lobby',questionCount:count,order:[],currentIndex:0,phaseEndsAt:0,answeredCount:0});
+  await onDisconnect(ref(db,`${roomPath(code)}/players/${currentUser.uid}`)).update({online:false});
+  localStorage.setItem(guestNameKey,name);
+  const u=new URL(window.location.href);u.searchParams.set('room',code);history.replaceState({},'',u.href);
+  attachRoom(code);
+}
+async function startMultiplayer(){
+  if(!isHost())throw new Error('只有房主可以開始測驗。');
+  const count=Math.max(1,Math.min(10,Number(currentRoom.game.questionCount)||10));
+  const order=shuffleIds().slice(0,count);
+  await set(ref(db,`${roomPath(currentRoomCode)}/game`),{phase:'countdown',questionCount:count,order,currentIndex:0,phaseEndsAt:Date.now()+3000,answeredCount:0});
+}
+async function submitMultiAnswer(value){
+  const room=currentRoom,g=room?.game;
+  if(!g||g.phase!=='question'||Date.now()>=g.phaseEndsAt||myAnsweredRound===g.currentIndex)return;
+  $m('multiYesBtn').disabled=true;$m('multiNoBtn').disabled=true;
+  const answerRef=ref(db,`submissions/${currentRoomCode}/${g.currentIndex}/${currentUser.uid}`);
+  try{
+    const result=await runTransaction(answerRef,current=>current===null?{value,submittedAt:Date.now()}:undefined);
+    if(result.committed){myAnsweredRound=g.currentIndex;$m('multiAnswerState').textContent='✅ 已送出答案，等待本題結算。';}
+    else{myAnsweredRound=g.currentIndex;$m('multiAnswerState').textContent='你已經回答過這一題了。';}
+  }catch(err){$m('multiYesBtn').disabled=false;$m('multiNoBtn').disabled=false;throw err;}
+}
+
+$m('multiName').value=localStorage.getItem(guestNameKey)||'';
+const urlRoom=new URLSearchParams(window.location.search).get('room');
+if(urlRoom)$m('multiRoomCode').value=urlRoom.toUpperCase();
+$m('multiRoomCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
+$m('createRoomBtn').addEventListener('click',()=>createRoom().catch(e=>showMultiToast(e.message)));
+$m('joinRoomBtn').addEventListener('click',()=>connectToRoom($m('multiRoomCode').value).catch(e=>showMultiToast(e.message)));
+$m('multiStartBtn').addEventListener('click',()=>startMultiplayer().catch(e=>showMultiToast(e.message)));
+$m('multiYesBtn').addEventListener('click',()=>submitMultiAnswer(true).catch(e=>showMultiToast(e.message)));
+$m('multiNoBtn').addEventListener('click',()=>submitMultiAnswer(false).catch(e=>showMultiToast(e.message)));
+$m('leaveRoomBtn').addEventListener('click',()=>{
+  const u=new URL(window.location.href);u.searchParams.delete('room');history.replaceState({},'',u.href);
+  detachRoom();showMultiToast('已離開房間。');
+});
+$m('copyInviteBtn').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($m('multiInviteUrl').value);showMultiToast('房間加入網址已複製！');}
+  catch{$m('multiInviteUrl').select();showMultiToast('請按 Ctrl+C 複製網址。');}
+});
+
+if(!validConfig){
+  $m('firebaseSetupNotice').classList.remove('hidden');
+  setMultiStatus('Firebase 設定尚未完整。請確認 Web App 設定與 Realtime Database URL。');
+}else{
+  try{
+    app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
+    onAuthStateChanged(auth,async user=>{
+      if(user){currentUser=user;$m('createRoomBtn').disabled=false;$m('joinRoomBtn').disabled=false;setMultiStatus('✅ Firebase 已連線，可以建立房間或輸入房號加入！');}
+      else{
+        try{await signInAnonymously(auth);}
+        catch(err){setMultiStatus('Firebase 匿名登入失敗：'+err.message);showMultiToast('請確認已啟用匿名登入。');}
+      }
+    });
+    $m('firebaseSetupNotice').classList.add('hidden');
+    if(urlRoom)document.querySelector('[data-tab="multi"]').click();
+  }catch(err){
+    setMultiStatus('Firebase 初始化失敗：'+err.message);
+    $m('firebaseSetupNotice').classList.remove('hidden');
+  }
+}
 </script>
 </body>
 </html>
